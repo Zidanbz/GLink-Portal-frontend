@@ -21,6 +21,10 @@ export async function forwardBackend(request: Request): Promise<Response> {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
+  if (request.method === 'POST' && incoming.pathname.replace(/\/$/, '') === '/api/config') {
+    // The browser sends only its session cookie. Backend credentials stay server-side.
+    headers.set('authorization', 'Basic ' + Buffer.from(`${process.env.ADMIN_USERNAME}:${process.env.ADMIN_PASSWORD}`).toString('base64'));
+  }
   if (secret) headers.set('x-glink-secret', secret);
   const hasBody = !['GET', 'HEAD'].includes(request.method);
   try {

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useAppConfig } from '@/lib/useAppConfig';
 import SignaturePad from '@/components/SignaturePad';
 import {
   Briefcase,
@@ -23,7 +24,7 @@ import {
   ShieldCheck,
   X
 } from 'lucide-react';
-import { DAFTAR_ATASAN } from '@/constants/atasan';
+
 
 interface AnggaranItem {
   no: string;
@@ -41,6 +42,8 @@ interface ItineraryItem {
 }
 
 export default function PengajuanDinasPage() {
+  const { config, loading: configLoading } = useAppConfig();
+  const DAFTAR_ATASAN = config.dropdowns.daftar_atasan;
   const [formData, setFormData] = useState({
     nomor_surat: '',
     nomor_nota: '',
@@ -512,7 +515,7 @@ export default function PengajuanDinasPage() {
               </div>
               <div>
                 <h1 className="text-sm sm:text-base font-bold text-slate-900 leading-tight">
-                  Globallink Smart IT Solution
+                  {config.headers.portal_title}
                 </h1>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Formulir Pengajuan Surat Tugas Dinas
@@ -566,6 +569,7 @@ export default function PengajuanDinasPage() {
         )}
 
         <form onSubmit={handleGeneratePdf} className="space-y-6">
+          <fieldset disabled={configLoading} className="contents">
 
           {/* ================= SECTION 1: SURAT TUGAS DINAS ================= */}
           <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
@@ -576,7 +580,7 @@ export default function PengajuanDinasPage() {
                 </div>
                 <div>
                   <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                    Surat Tugas Dinas
+                    {config.headers.dinas.document_title}
                   </h2>
                   <p className="text-xs text-slate-500">
                     Informasi pemberi tugas, personel pelaksana, dan uraian penugasan
@@ -595,7 +599,7 @@ export default function PengajuanDinasPage() {
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                      <span>Nomor Surat Tugas (STD)</span>
+                      <span>{config.labels.dinas.nomor_surat_tugas_std}</span>
                     </label>
                     <span className="text-[10px] text-slate-600 font-semibold bg-slate-200/80 px-1.5 py-0.5 rounded border border-slate-300 flex items-center gap-1">
                       🔒 Terkunci
@@ -617,7 +621,7 @@ export default function PengajuanDinasPage() {
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                      <span>Nomor Nota Anggaran Dinas</span>
+                      <span>{config.labels.dinas.nomor_nota_anggaran_dinas}</span>
                     </label>
                     <span className="text-[10px] text-slate-600 font-semibold bg-slate-200/80 px-1.5 py-0.5 rounded border border-slate-300 flex items-center gap-1">
                       🔒 Terkunci
@@ -639,7 +643,7 @@ export default function PengajuanDinasPage() {
                 <div className="sm:col-span-2 lg:col-span-1">
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                      <span>Tanggal Surat Dibuat</span>
+                      <span>{config.labels.dinas.tanggal_surat_dibuat}</span>
                     </label>
                     <span className="text-[10px] text-slate-600 font-semibold bg-slate-200/80 px-1.5 py-0.5 rounded border border-slate-300 flex items-center gap-1">
                       🔒 Tanggal Hari Ini
@@ -668,7 +672,7 @@ export default function PengajuanDinasPage() {
                   </span>
                   <div>
                     <label className="text-xs font-semibold text-slate-700 block mb-1">
-                      Nama Pemberi Tugas (Pilih Atasan) *
+                      {config.headers.dinas.section_pemberi}
                     </label>
                     <select
                       value={formData.pemberi_tugas_nama}
@@ -685,8 +689,8 @@ export default function PengajuanDinasPage() {
                   </div>
                   <div>
                     <label className="text-xs font-semibold text-slate-700 block mb-1 flex items-center justify-between">
-                      <span>Jabatan Pemberi Tugas</span>
-                      <span className="text-[11px] font-normal text-indigo-600">Otomatis terisi</span>
+                      <span>{config.labels.dinas.jabatan_pemberi_tugas}</span>
+                      <span className="text-[11px] font-normal text-indigo-600">{config.labels.dinas.otomatis_terisi}</span>
                     </label>
                     <input
                       type="text"
@@ -705,7 +709,7 @@ export default function PengajuanDinasPage() {
                   </span>
                   <div>
                     <label className="text-xs font-semibold text-slate-700 block mb-1">
-                      Nama Lengkap Karyawan *
+                      {config.headers.dinas.section_penerima}
                     </label>
                     <input
                       type="text"
@@ -719,7 +723,7 @@ export default function PengajuanDinasPage() {
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className="text-xs font-semibold text-slate-700 block mb-1">
-                        ID Karyawan
+                        {config.labels.dinas.id_karyawan}
                       </label>
                       <input
                         type="text"
@@ -731,7 +735,7 @@ export default function PengajuanDinasPage() {
                     </div>
                     <div>
                       <label className="text-xs font-semibold text-slate-700 block mb-1">
-                        Jabatan *
+                        {config.labels.dinas.jabatan}
                       </label>
                       <input
                         type="text"
@@ -751,7 +755,7 @@ export default function PengajuanDinasPage() {
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-xs font-bold text-slate-800">
-                      Uraian Pekerjaan / Kegiatan Dinas *
+                      {config.headers.dinas.section_detail}
                     </label>
                     <div className="flex items-center gap-1.5">
                       <span className="text-[11px] text-slate-400 hidden sm:inline">
@@ -789,7 +793,7 @@ export default function PengajuanDinasPage() {
                 <div className="grid grid-cols-1 gap-3">
                   <div>
                     <label className="text-xs font-bold text-slate-800 block mb-1">
-                      Kota / Lokasi Tujuan *
+                      {config.labels.dinas.kota_lokasi_tujuan}
                     </label>
                     <input
                       type="text"
@@ -807,7 +811,7 @@ export default function PengajuanDinasPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="text-xs font-bold text-slate-800 block mb-1">
-                      Tanggal Mulai Dinas *
+                      {config.headers.dinas.section_jadwal}
                     </label>
                     <input
                       type="date"
@@ -819,7 +823,7 @@ export default function PengajuanDinasPage() {
                   </div>
                   <div>
                     <label className="text-xs font-bold text-slate-800 block mb-1">
-                      Tanggal Selesai Dinas *
+                      {config.labels.dinas.tanggal_selesai_dinas}
                     </label>
                     <input
                       type="date"
@@ -855,7 +859,7 @@ export default function PengajuanDinasPage() {
                 </div>
                 <div>
                   <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                    Lampiran Kegiatan Perjalanan (Itinerary)
+                    {config.headers.dinas.section_itinerary}
                   </h2>
                   <p className="text-xs text-slate-500">
                     Daftar tahapan agenda kegiatan perjalanan dinas (Halaman 2 PDF)
@@ -961,7 +965,7 @@ export default function PengajuanDinasPage() {
                 </div>
                 <div>
                   <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                    Estimasi Anggaran & Biaya Operasional
+                    {config.headers.dinas.section_anggaran}
                   </h2>
                   <p className="text-xs text-slate-500">
                     Rincian nota biaya dinas ke Finance (Halaman 1 PDF)
@@ -1083,7 +1087,7 @@ export default function PengajuanDinasPage() {
           {/* ================= SECTION 4: TANDA TANGAN PENERIMA TUGAS (PEMOHON) ================= */}
           <div className="bg-white p-4 sm:p-6 rounded-xl sm:rounded-2xl border border-slate-200 shadow-xs space-y-3">
             <SignaturePad
-              label={`Tanda Tangan Pemohon / Penerima Tugas ${formData.penerima_tugas_nama ? `(${formData.penerima_tugas_nama})` : ''}`}
+              label={`${config.headers.dinas.section_ttd} ${formData.penerima_tugas_nama ? `(${formData.penerima_tugas_nama})` : ''}`}
               onSave={dataUrl => setFormData(prev => ({ ...prev, maker_tanda_tangan: dataUrl }))}
               initialValue={formData.maker_tanda_tangan}
               height={140}
@@ -1124,6 +1128,7 @@ export default function PengajuanDinasPage() {
             </button>
           </div>
 
+        </fieldset>
         </form>
       </main>
 
@@ -1137,7 +1142,7 @@ export default function PengajuanDinasPage() {
                 <FileText className="w-5 h-5 text-indigo-400" />
                 <div>
                   <h3 className="text-sm sm:text-base font-bold leading-none">
-                    Preview Surat Tugas Dinas Resmi
+                    {config.labels.dinas.preview_surat_tugas_dinas_resmi}
                   </h3>
                   <p className="text-[11px] text-slate-400 mt-1">
                     Format Dokumen Resmi 3 Halaman dengan Kop Baru

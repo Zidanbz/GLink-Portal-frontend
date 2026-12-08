@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useAppConfig } from '@/lib/useAppConfig';
 import SignaturePad from '@/components/SignaturePad';
 import {
   CalendarDays,
@@ -23,14 +24,16 @@ import {
   Baby,
   FileText
 } from 'lucide-react';
-import { DAFTAR_ATASAN } from '@/constants/atasan';
+
 
 export default function PengajuanCutiPage() {
-  const [formData, setFormData] = useState({
+  const { config, loading: configLoading } = useAppConfig();
+  const DAFTAR_ATASAN = config.dropdowns.daftar_atasan;
+  const [storedFormData, setFormData] = useState({
     nama: '',
     id_karyawan: '',
     jabatan: '',
-    jenis_cuti: 'Cuti Tahunan' as 'Cuti Tahunan' | 'Cuti Melahirkan',
+    jenis_cuti: 'Cuti Tahunan',
     alasan: '',
     tanggal_mulai: '',
     tanggal_selesai: '',
@@ -54,6 +57,8 @@ export default function PengajuanCutiPage() {
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [previewPdfUrl, setPreviewPdfUrl] = useState<string | null>(null);
+
+  const formData = { ...storedFormData, jenis_cuti: config.dropdowns.jenis_cuti.some(x => x.key === storedFormData.jenis_cuti) ? storedFormData.jenis_cuti : config.dropdowns.jenis_cuti[0].key };
 
   // Helper to format date range in Indonesian
   const formatDateRangeIndo = (startStr: string, endStr: string) => {
@@ -322,9 +327,9 @@ export default function PengajuanCutiPage() {
             </div>
             <div>
               <h1 className="text-sm sm:text-base font-bold text-slate-900 leading-tight">
-                Globallink Smart IT Solution
+                {config.headers.portal_title}
               </h1>
-              <p className="text-xs text-slate-500">Formulir Pengajuan Cuti & Lampiran Serah Terima Amanah</p>
+              <p className="text-xs text-slate-500">{config.headers.cuti.document_title}</p>
             </div>
           </div>
 
@@ -366,6 +371,7 @@ export default function PengajuanCutiPage() {
         )}
 
         <form onSubmit={handleGeneratePdf} className="space-y-6">
+          <fieldset disabled={configLoading} className="contents">
 
           {/* ================= SECTION 1: DATA PEMOHON & ATASAN ================= */}
           <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
@@ -376,7 +382,7 @@ export default function PengajuanCutiPage() {
                 </div>
                 <div>
                   <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                    Data Pemohon & Atasan Langsung
+                    {config.headers.cuti.section_karyawan}
                   </h2>
                   <p className="text-xs text-slate-500">
                     Informasi identitas pemohon dan atasan yang menyetujui pengajuan cuti
@@ -392,7 +398,7 @@ export default function PengajuanCutiPage() {
               <div className="grid grid-cols-1 gap-4">
                 <div>
                   <label className="text-xs font-bold text-slate-800 block mb-1">
-                    Nama Lengkap Pemohon *
+                    {config.labels.cuti.nama_lengkap_pemohon}
                   </label>
                   <input
                     type="text"
@@ -405,7 +411,7 @@ export default function PengajuanCutiPage() {
                 </div>
                 <div>
                   <label className="text-xs font-bold text-slate-800 block mb-1">
-                    ID Karyawan *
+                    {config.labels.cuti.id_karyawan}
                   </label>
                   <input
                     type="text"
@@ -421,7 +427,7 @@ export default function PengajuanCutiPage() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="text-xs font-bold text-slate-800 block mb-1">
-                    Jabatan Pemohon *
+                    {config.labels.cuti.jabatan_pemohon}
                   </label>
                   <input
                     type="text"
@@ -435,7 +441,7 @@ export default function PengajuanCutiPage() {
 
                 <div>
                   <label className="text-xs font-bold text-slate-800 block mb-1">
-                    Atasan Langsung (Penyetuju) *
+                    {config.labels.cuti.atasan_langsung_penyetuju}
                   </label>
                   <select
                     className="w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-slate-800"
@@ -453,7 +459,7 @@ export default function PengajuanCutiPage() {
 
                 <div>
                   <label className="text-xs font-bold text-slate-800 block mb-1">
-                    Jabatan Atasan
+                    {config.labels.cuti.jabatan_atasan}
                   </label>
                   <input
                     type="text"
@@ -476,7 +482,7 @@ export default function PengajuanCutiPage() {
                 </div>
                 <div>
                   <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                    Jenis Cuti & Alasan
+                    {config.headers.cuti.section_kategori}
                   </h2>
                   <p className="text-xs text-slate-500">
                     Pilih kategori hak cuti yang diajukan beserta alasan keperluan
@@ -488,20 +494,17 @@ export default function PengajuanCutiPage() {
             <div className="p-5 sm:p-6 space-y-4">
               <div>
                 <label className="text-xs font-bold text-slate-800 block mb-2">
-                  Pilih Kategori Jenis Cuti *
+                  {config.labels.cuti.pilih_kategori_jenis_cuti}
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {[
-                    { key: 'Cuti Tahunan', icon: Palmtree, desc: 'Hak cuti tahunan reguler karyawan' },
-                    { key: 'Cuti Melahirkan', icon: Baby, desc: 'Hak cuti melahirkan / persalinan' }
-                  ].map(item => {
-                    const Icon = item.icon;
+                  {config.dropdowns.jenis_cuti.map(item => {
+                    const Icon = item.key === 'Cuti Tahunan' ? Palmtree : item.key === 'Cuti Melahirkan' ? Baby : FileText;
                     const isSelected = formData.jenis_cuti === item.key;
                     return (
                       <button
                         key={item.key}
                         type="button"
-                        onClick={() => setFormData({ ...formData, jenis_cuti: item.key as any })}
+                        onClick={() => setFormData({ ...formData, jenis_cuti: item.key })}
                         className={`p-3.5 rounded-xl border text-left transition-all flex flex-col justify-between ${
                           isSelected
                             ? 'border-emerald-600 bg-emerald-50/80 ring-2 ring-emerald-500/20'
@@ -532,7 +535,7 @@ export default function PengajuanCutiPage() {
 
               <div>
                 <label className="text-xs font-bold text-slate-800 block mb-1">
-                  Alasan Pengajuan Cuti *
+                  {config.labels.cuti.alasan_pengajuan_cuti}
                 </label>
                 <textarea
                   required
@@ -555,7 +558,7 @@ export default function PengajuanCutiPage() {
                 </div>
                 <div>
                   <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                    Jadwal & Periode Cuti
+                    {config.headers.cuti.section_periode}
                   </h2>
                   <p className="text-xs text-slate-500">
                     Rentang tanggal cuti dan kepastian tanggal mulai masuk bekerja kembali
@@ -568,7 +571,7 @@ export default function PengajuanCutiPage() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="text-xs font-bold text-slate-800 block mb-1">
-                    Tanggal Mulai Cuti *
+                    {config.labels.cuti.tanggal_mulai_cuti}
                   </label>
                   <input
                     type="date"
@@ -581,7 +584,7 @@ export default function PengajuanCutiPage() {
 
                 <div>
                   <label className="text-xs font-bold text-slate-800 block mb-1">
-                    Tanggal Selesai Cuti *
+                    {config.labels.cuti.tanggal_selesai_cuti}
                   </label>
                   <input
                     type="date"
@@ -594,7 +597,7 @@ export default function PengajuanCutiPage() {
 
                 <div>
                   <label className="text-xs font-bold text-slate-800 block mb-1">
-                    Masuk Kembali Tanggal *
+                    {config.labels.cuti.masuk_kembali_tanggal}
                   </label>
                   <input
                     type="date"
@@ -629,7 +632,7 @@ export default function PengajuanCutiPage() {
                 </div>
                 <div>
                   <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                    Lampiran Serah Terima Amanah (Halaman 2 PDF)
+                    {config.headers.cuti.section_atasan}
                   </h2>
                   <p className="text-xs text-slate-500">
                     Penunjukan rekan kerja yang menerima tanggung jawab pekerjaan selama masa cuti
@@ -649,7 +652,7 @@ export default function PengajuanCutiPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-bold text-slate-800 block mb-1">
-                    Nama Rekan Kerja Penerima Amanah *
+                    {config.labels.cuti.nama_rekan_kerja_penerima_amanah}
                   </label>
                   <input
                     type="text"
@@ -663,7 +666,7 @@ export default function PengajuanCutiPage() {
 
                 <div>
                   <label className="text-xs font-bold text-slate-800 block mb-1">
-                    Jabatan Rekan Kerja Penerima Amanah *
+                    {config.labels.cuti.jabatan_rekan_kerja_penerima_amanah}
                   </label>
                   <input
                     type="text"
@@ -687,7 +690,7 @@ export default function PengajuanCutiPage() {
                 </div>
                 <div>
                   <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                    Tanda Tangan Pemohon
+                    {config.headers.cuti.section_ttd}
                   </h2>
                   <p className="text-xs text-slate-500">
                     Bubuhkan tanda tangan digital Anda untuk pengesahan formulir cuti & lampiran
@@ -699,7 +702,7 @@ export default function PengajuanCutiPage() {
             <div className="p-5 sm:p-6 space-y-4">
               <SignaturePad
                 onSave={signatureDataUrl => setFormData(prev => ({ ...prev, tanda_tangan_pemohon: signatureDataUrl }))}
-                label="Tanda Tangan Pemohon (Nama Karyawan)"
+                label={config.headers.cuti.section_ttd}
                 initialValue={formData.tanda_tangan_pemohon}
               />
             </div>
@@ -745,6 +748,7 @@ export default function PengajuanCutiPage() {
             </button>
           </div>
 
+        </fieldset>
         </form>
 
         {/* Modal Preview PDF */}

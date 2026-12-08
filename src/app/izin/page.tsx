@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useAppConfig } from '@/lib/useAppConfig';
 import SignaturePad from '@/components/SignaturePad';
 import LeaveGuidelinesTable from '@/components/LeaveGuidelinesTable';
 import DocumentPreview from '@/components/DocumentPreview';
@@ -20,14 +21,16 @@ import {
   FileText,
   ArrowLeft
 } from 'lucide-react';
-import { DAFTAR_ATASAN } from '@/constants/atasan';
+
 
 export default function FormPengajuanPage() {
-  const [formData, setFormData] = useState({
+  const { config, loading: configLoading } = useAppConfig();
+  const DAFTAR_ATASAN = config.dropdowns.daftar_atasan;
+  const [storedFormData, setFormData] = useState({
     nama: '',
     id_karyawan: '',
     jabatan: '',
-    jenis_izin: 'Izin tidak masuk kerja' as 'Izin Sakit' | 'Izin tidak masuk kerja',
+    jenis_izin: 'Izin tidak masuk kerja',
     alasan: '',
     tanggal_mulai: '',
     tanggal_selesai: '',
@@ -37,6 +40,8 @@ export default function FormPengajuanPage() {
     tanda_tangan_pemohon: '',
   });
 
+
+  const formData = { ...storedFormData, jenis_izin: config.dropdowns.jenis_izin.includes(storedFormData.jenis_izin) ? storedFormData.jenis_izin : config.dropdowns.jenis_izin[0] };
 
   const [tanggalSurat, setTanggalSurat] = useState('');
   const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
@@ -213,7 +218,7 @@ export default function FormPengajuanPage() {
               </div>
               <div>
                 <h1 className="text-sm sm:text-base font-bold text-slate-900 leading-tight">
-                  Globallink Smart IT Solution
+                  {config.headers.portal_title}
                 </h1>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Formulir Pengajuan Izin Karyawan
@@ -249,7 +254,7 @@ export default function FormPengajuanPage() {
         <div className="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white rounded-xl sm:rounded-2xl p-5 sm:p-7 shadow-md relative overflow-hidden">
           <div className="relative z-10 space-y-1.5">
             <h2 className="text-lg sm:text-xl font-bold">
-              Formulir Pengajuan Izin Karyawan
+              {config.headers.izin.document_title}
             </h2>
             <p className="text-xs sm:text-sm text-slate-300">
               Lengkapi isian data di bawah ini, kemudian klik tombol <strong>Generate PDF</strong> di bagian bawah untuk langsung mengunduh surat izin resmi.
@@ -275,18 +280,19 @@ export default function FormPengajuanPage() {
 
         {/* Form Card */}
         <form onSubmit={handleGeneratePdf} className="space-y-5">
+          <fieldset disabled={configLoading} className="contents">
           
           {/* Section 1: Identitas */}
           <div className="bg-white p-4 sm:p-6 rounded-xl sm:rounded-2xl border border-slate-200 shadow-xs space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-              Identitas Karyawan
+              {config.headers.izin.section_karyawan}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
                   <User className="w-3.5 h-3.5 text-blue-600" />
-                  NAMA <span className="text-rose-500">*</span>
+                  {config.labels.izin.nama} <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -300,7 +306,7 @@ export default function FormPengajuanPage() {
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
                   <User className="w-3.5 h-3.5 text-indigo-600" />
-                  ID KARYAWAN
+                  {config.labels.izin.id_karyawan}
                 </label>
                 <input
                   type="text"
@@ -313,7 +319,7 @@ export default function FormPengajuanPage() {
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
                   <Briefcase className="w-3.5 h-3.5 text-blue-600" />
-                  JABATAN <span className="text-rose-500">*</span>
+                  {config.labels.izin.jabatan} <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -328,7 +334,7 @@ export default function FormPengajuanPage() {
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5 flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5 text-indigo-600" />
-                    DISETUJUI OLEH (ATASAN LANGSUNG)
+                    {config.headers.izin.section_atasan}
                   </span>
                   {formData.jabatan_atasan && (
                     <span className="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
@@ -364,21 +370,10 @@ export default function FormPengajuanPage() {
           <div className="bg-white p-4 sm:p-6 rounded-xl sm:rounded-2xl border border-slate-200 shadow-xs space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-              JENIS IZIN
+              {config.headers.izin.section_detail}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-              {[
-                {
-                  id: 'Izin Sakit',
-                  title: 'Izin Sakit',
-                  desc: 'Wajib lampirkan surat keterangan dokter'
-                },
-                {
-                  id: 'Izin tidak masuk kerja',
-                  title: 'Izin tidak masuk kerja',
-                  desc: 'Pengajuan izin tidak masuk kerja'
-                }
-              ].map(item => (
+              {config.dropdowns.jenis_izin.map(value => ({ id: value, title: value, desc: value === 'Izin Sakit' ? 'Wajib lampirkan surat keterangan dokter' : 'Pengajuan izin tidak masuk kerja' })).map(item => (
                 <label
                   key={item.id}
                   className={`p-3.5 sm:p-4 rounded-xl border cursor-pointer transition-all flex items-start gap-3.5 ${
@@ -392,7 +387,7 @@ export default function FormPengajuanPage() {
                     name="jenis_izin"
                     value={item.id}
                     checked={formData.jenis_izin === item.id}
-                    onChange={e => setFormData({ ...formData, jenis_izin: e.target.value as any })}
+                    onChange={e => setFormData({ ...formData, jenis_izin: e.target.value })}
                     className="mt-0.5 text-blue-600 focus:ring-blue-500 w-4 h-4"
                   />
                   <div>
@@ -407,7 +402,7 @@ export default function FormPengajuanPage() {
           <section aria-labelledby="ketentuan-izin-title" className="bg-white p-4 sm:p-6 rounded-xl sm:rounded-2xl border border-slate-200 shadow-xs space-y-3">
             <h3 id="ketentuan-izin-title" className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-blue-600" aria-hidden="true" />
-              Ketentuan Izin Karyawan
+              {config.labels.izin.ketentuan_izin_karyawan}
             </h3>
             <p className="text-xs sm:text-sm text-slate-500">
               Lihat alasan dan durasi izin berikut sebagai panduan pengisian formulir.
@@ -419,12 +414,12 @@ export default function FormPengajuanPage() {
           <div className="bg-white p-4 sm:p-6 rounded-xl sm:rounded-2xl border border-slate-200 shadow-xs space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-              ALASAN
+              {config.labels.izin.alasan}
             </h3>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
                 <FileText className="w-3.5 h-3.5 text-blue-600" />
-                Deskripsi Alasan Lengkap <span className="text-rose-500">*</span>
+                {config.labels.izin.deskripsi_alasan_lengkap} <span className="text-rose-500">*</span>
               </label>
               <textarea
                 rows={3}
@@ -441,13 +436,13 @@ export default function FormPengajuanPage() {
           <div className="bg-white p-4 sm:p-6 rounded-xl sm:rounded-2xl border border-slate-200 shadow-xs space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-              TANGGAL & MASUK KEMBALI
+              {config.headers.izin.section_periode}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5 text-blue-600" />
-                  TANGGAL MULAI <span className="text-rose-500">*</span>
+                  {config.labels.izin.tanggal_mulai} <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="date"
@@ -460,7 +455,7 @@ export default function FormPengajuanPage() {
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5 text-blue-600" />
-                  TANGGAL SELESAI <span className="text-rose-500">*</span>
+                  {config.labels.izin.tanggal_selesai} <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="date"
@@ -473,7 +468,7 @@ export default function FormPengajuanPage() {
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5 text-indigo-600" />
-                  MASUK KEMBALI <span className="text-rose-500">*</span>
+                  {config.labels.izin.masuk_kembali} <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="date"
@@ -490,7 +485,7 @@ export default function FormPengajuanPage() {
           <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-              {formData.jenis_izin === 'Izin Sakit' ? 'Lampiran Berkas (Surat Keterangan Dokter)' : 'Lampiran Berkas (Surat Keterangan)'}
+              {config.headers.izin.section_lampiran}
             </h3>
             <div className="border-2 border-dashed border-slate-200 rounded-xl p-4 text-center hover:border-blue-400 transition-colors bg-slate-50/50">
               <input
@@ -520,7 +515,7 @@ export default function FormPengajuanPage() {
                     : 'Klik untuk unggah surat keterangan / berkas pendukung'}
                 </span>
                 <p className="text-[11px] text-slate-400 mt-1">
-                  Format PDF, JPG, PNG (Maksimal 2MB)
+                  {config.labels.izin.format_pdf_jpg_png_maksimal_2mb}
                 </p>
               </label>
             </div>
@@ -529,7 +524,7 @@ export default function FormPengajuanPage() {
           {/* Section 6: Tanda Tangan Pemohon */}
           <div className="bg-white p-4 sm:p-6 rounded-xl sm:rounded-2xl border border-slate-200 shadow-xs space-y-3">
             <SignaturePad
-              label="Tanda Tangan Pemohon (Karyawan)"
+              label={config.headers.izin.section_ttd}
               onSave={dataUrl => setFormData(prev => ({ ...prev, tanda_tangan_pemohon: dataUrl }))}
               initialValue={formData.tanda_tangan_pemohon}
               height={140}
@@ -568,6 +563,7 @@ export default function FormPengajuanPage() {
             </button>
           </div>
 
+        </fieldset>
         </form>
       </main>
 

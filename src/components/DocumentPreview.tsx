@@ -14,6 +14,7 @@ interface DocumentPreviewProps {
 export default function DocumentPreview({ data, onClose, isModal = false }: DocumentPreviewProps) {
   const isSakit = data.jenis_izin === 'Izin Sakit';
   const isUpah = data.jenis_izin === 'Izin tidak masuk kerja' || data.jenis_izin === 'Izin tidak masuk kerja dengan menerimah upah';
+  const customJenis = data.jenis_izin && !isSakit && !isUpah ? data.jenis_izin : '';
   const isPotong = data.jenis_izin === 'Izin tidak masuk kerja dengan potongan upah';
   const isForceMajeure = data.jenis_izin === 'Izin kejadian diluar kendali ( force majeure )';
 
@@ -127,6 +128,7 @@ export default function DocumentPreview({ data, onClose, isModal = false }: Docu
                   </span>
                   <span>Izin tidak masuk kerja</span>
                 </div>
+                {customJenis && <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 border border-black inline-flex items-center justify-center text-[10px] font-bold">✓</span><span>{customJenis}</span></div>}
               </div>
             </td>
           </tr>

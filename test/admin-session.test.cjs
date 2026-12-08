@@ -1,27 +1,20 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
-const { randomBytes } = require('node:crypto');
 const ts = require('typescript');
-
-test('sesi admin menolak token palsu, kedaluwarsa dan password yang telah diganti', () => {
-  const env = { ADMIN_USERNAME: 'admin-test', ADMIN_PASSWORD: randomBytes(24).toString('hex'), ADMIN_SESSION_SECRET: randomBytes(32).toString('hex') };
-  const exports = {};
-  const source = ts.transpileModule(fs.readFileSync(path.resolve(__dirname, '../src/lib/admin-access.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
-  vm.runInNewContext(source, { exports, require, Buffer, Response, process: { env } });
-  assert.equal(exports.verifyAdminCredentials('admin-test', env.ADMIN_PASSWORD), true);
-  assert.equal(exports.verifyAdminCredentials('admin-test', 'invalid'), false);
-  const now = Date.now();
-  const token = exports.createAdminSession(now);
-  const request = value => new Request('http://localhost/admin', { headers: { cookie: `${exports.ADMIN_COOKIE}=${value}` } });
-  assert.equal(exports.hasAdminSession(request(token), now), true);
-  assert.equal(exports.hasAdminSession(request(token + 'x'), now), false);
-  assert.equal(exports.hasAdminSession(request(token), now + exports.SESSION_SECONDS * 1000), false);
-  assert.equal(exports.hasAdminSession(request('untrusted.payload'), now), false);
-  env.ADMIN_PASSWORD = randomBytes(24).toString('hex');
-  assert.equal(exports.hasAdminSession(request(token), now), false);
-  assert.equal(exports.checkAdminAccess(request(token)).status, 401);
+test('session cookie verified by backend, revoked sessions denied', async () => {
+  const exports = {}; let allowed = true; let authorization;
+  const source = ts.transpileModule(fs.readFileSync(__dirname + '/../src/lib/admin-access.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+  vm.runInNewContext(source, { exports, require, Response, URL, Headers, AbortSignal,
+    process: { env: { BACKEND_URL: 'https://backend.example/api', BACKEND_API_SECRET: 's'.repeat(32) } },
+    fetch: async (url, init) => { authorization = init.headers.get('authorization'); return new Response('{}', { status: allowed ? 200 : 401 }); },
+  });
+  const request = token => new Request('https://portal.example/admin', { headers: { cookie: `glink_admin_session=${token}` } });
+  assert.equal(await exports.hasAdminSession(request('')), false);
+  assert.equal(await exports.hasAdminSession(request('session')), true);
+  assert.equal(authorization, 'Bearer session');
+  allowed = false;
+  assert.equal(await exports.hasAdminSession(request('revoked')), false);
+  assert.equal((await exports.checkAdminAccess(request('forged'))).status, 401);
 });

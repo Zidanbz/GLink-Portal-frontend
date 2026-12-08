@@ -1,7 +1,8 @@
 import { checkAccess } from './access';
+import { adminSession } from './admin-access';
 
 export async function forwardBackend(request: Request): Promise<Response> {
-  const denied = checkAccess(request);
+  const denied = await checkAccess(request);
   if (denied) return denied;
   const secret = process.env.BACKEND_API_SECRET;
   const backend = process.env.BACKEND_URL;
@@ -22,8 +23,8 @@ export async function forwardBackend(request: Request): Promise<Response> {
     if (value) headers.set(name, value);
   }
   if (request.method === 'POST' && incoming.pathname.replace(/\/$/, '') === '/api/config') {
-    // The browser sends only its session cookie. Backend credentials stay server-side.
-    headers.set('authorization', 'Basic ' + Buffer.from(`${process.env.ADMIN_USERNAME}:${process.env.ADMIN_PASSWORD}`).toString('base64'));
+    // Forward only the verified Firebase session for admin writes.
+    headers.set('authorization', `Bearer ${adminSession(request)}`);
   }
   if (secret) headers.set('x-glink-secret', secret);
   const hasBody = !['GET', 'HEAD'].includes(request.method);

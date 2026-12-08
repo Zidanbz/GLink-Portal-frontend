@@ -19,11 +19,11 @@ const publicOperations = new Set([
   'GET /api/config',
 ]);
 
-export function checkAccess(request: Request): Response | null {
+export async function checkAccess(request: Request): Promise<Response | null> {
   const pathname = new URL(request.url).pathname.replace(/\/$/, '');
   const adminWrite = request.method === 'POST' && pathname === '/api/config';
   if (adminWrite) {
-    const denied = checkAdminAccess(request);
+    const denied = await checkAdminAccess(request);
     if (denied) return denied;
   }
   if (!adminWrite && !publicOperations.has(`${request.method} ${pathname}`)) {
